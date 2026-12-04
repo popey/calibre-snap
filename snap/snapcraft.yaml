@@ -57,6 +57,7 @@ parts:
       - libxcb-xinerama0
       - libopengl0
       - libxkbcommon-x11-0
+      - libxkbfile1
       - libnss3
       - libnspr4
       - libxcomposite1

@@ -108,9 +108,11 @@ Earlier validation records retain the old name intentionally.
 
 ## Snap compatibility layer
 
-The launcher limits `LD_LIBRARY_PATH` to three runtime directories because the
-upstream native launcher rejects the extension's longer default path. Upstream
-adds its own bundled library directory.
+The launcher limits `LD_LIBRARY_PATH` to three runtime directories, plus the
+GNOME platform's `pulseaudio` directory, because the upstream native launcher
+rejects the extension's longer default path. Upstream adds its own bundled
+library directory. The `pulseaudio` directory provides `libpulsecommon`, without
+which Qt TextToSpeech fails to import and Read aloud does not start.
 
 A small C adapter (`snap/socket-compat/socket-compat.c`) prefixes Calibre's
 abstract Unix sockets with `snap.calibre.` to meet snapd's socket

@@ -9,7 +9,8 @@ export QTWEBENGINE_CHROMIUM_FLAGS="${QTWEBENGINE_CHROMIUM_FLAGS:-} --disable-dev
 export QT_STYLE_OVERRIDE=Fusion
 # Calibre's native launcher has a fixed-size LD_LIBRARY_PATH buffer.
 # It prepends its own bundled lib directory; retain only required runtime roots.
-export LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/gpu-2404/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/usr/lib/x86_64-linux-gnu"
+# The pulseaudio directory holds libpulsecommon, which Qt TextToSpeech (Read aloud) needs.
+export LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/gpu-2404/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/usr/lib/x86_64-linux-gnu:$SNAP/gnome-platform/usr/lib/x86_64-linux-gnu/pulseaudio"
 export LD_PRELOAD="$SNAP/lib/libcalibre-snap-compat.so"
 export PATH="$SNAP/opt/calibre:$PATH"
 mkdir -p "$CALIBRE_CONFIG_DIRECTORY" "$XDG_CACHE_HOME" "$CALIBRE_TEMP_DIR"

@@ -103,6 +103,8 @@ The GNOME extension provides desktop/GPU integration; upstream supplies Qt/Pytho
 
 - Short `LD_LIBRARY_PATH`: the upstream native launcher has a fixed-size buffer
   and rejects the longer extension-generated path. Upstream adds its own libs.
+  The list also carries the GNOME platform's `pulseaudio` directory, needed by
+  Qt TextToSpeech (Read aloud) for `libpulsecommon`.
 - Configuration in `$SNAP_USER_DATA/config`; caches and conversion temporary
   files in `$SNAP_USER_COMMON/.cache` and its `tmp` subdirectory.
 - Default `QT_QPA_PLATFORM=xcb`, allowing an explicit override; Fusion styling.

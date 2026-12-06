@@ -10,28 +10,28 @@ runs:
       shell: bash
       run: |
         if snap list lxd >/dev/null 2>&1; then
-          sudo snap refresh lxd --channel=6/stable
+          python3 scripts/ci-phase.py lxd-refresh sudo snap refresh lxd --channel=6/stable
         else
-          sudo snap install lxd --channel=6/stable
+          python3 scripts/ci-phase.py lxd-install sudo snap install lxd --channel=6/stable
         fi
-        sudo lxd waitready
-        sudo lxd init --auto
+        python3 scripts/ci-phase.py lxd-ready sudo lxd waitready
+        python3 scripts/ci-phase.py lxd-init sudo lxd init --auto
         # Match canonical/action-build: Docker's forwarding policy blocks LXD.
         sudo iptables -P FORWARD ACCEPT
-        sudo snap install snapcraft --classic
+        python3 scripts/ci-phase.py snapcraft-install sudo snap install snapcraft --classic
     - name: Build with LXD
       shell: bash
       run: |
-        if ! sudo snapcraft --use-lxd --verbose; then
+        if ! python3 scripts/ci-phase.py snapcraft-build sudo snapcraft --use-lxd --verbose; then
           sudo find /root/.local/state/snapcraft/log -name '*.log' -exec cat {} +
           exit 1
         fi
     - name: Install and smoke test
       shell: bash
       run: |
-        sudo snap install --dangerous ./calibre_*.snap
+        python3 scripts/ci-phase.py snap-install sudo snap install --dangerous ./calibre_*.snap
         mkdir -p artifacts/app-tests
-        ./scripts/smoke-test.sh 2>&1 | tee artifacts/app-tests/conversions.log
+        python3 scripts/ci-phase.py conversions ./scripts/smoke-test.sh 2>&1 | tee artifacts/app-tests/conversions.log
     - name: Test reader mount lookup
       shell: bash
       run: |
@@ -49,7 +49,22 @@ runs:
       run: |
         sudo apt-get update
         sudo apt-get install -y xvfb xauth openbox xdotool scrot
-        timeout 10m xvfb-run -a -s '-screen 0 1280x800x24' python3 scripts/gui-smoke-test.py
+        python3 scripts/ci-phase.py desktop timeout 10m xvfb-run -a -s '-screen 0 1280x800x24' python3 scripts/gui-smoke-test.py
+    - name: Retain setup diagnostics
+      if: always()
+      shell: bash
+      run: |
+        mkdir -p artifacts/ci-diagnostics
+        sudo journalctl -u snapd --since '1 hour ago' --no-pager -n 500 > artifacts/ci-diagnostics/snapd-journal.log || true
+        sudo find /root/.local/state/snapcraft/log -name '*.log' -exec cat {} + > artifacts/ci-diagnostics/snapcraft.log 2>&1 || true
+    - name: Upload setup diagnostics
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: calibre-ci-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+        path: artifacts/ci-diagnostics/
+        if-no-files-found: warn
+        retention-days: 14
     - name: Upload app test evidence
       if: always()
       uses: actions/upload-artifact@v4

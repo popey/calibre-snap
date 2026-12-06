@@ -108,6 +108,15 @@ Earlier validation records retain the old name intentionally.
 
 ## Snap compatibility layer
 
+After installing a build, run `sh scripts/tts-smoke-test.sh` to check Read aloud
+inside the viewer's confinement, including the Qt import, a child launcher and
+default speech backend initialization. CI runs this check without downloading
+voices or requiring audio hardware. For local playback coverage, run
+`sh scripts/tts-smoke-test.sh --speak`: it downloads the default neural voice to
+a private test cache and checks playback completion and text tracking. These
+tests use generated text and separate configuration under `artifacts/app-tests/`;
+they do not open a library. Playback requires a working desktop audio service.
+
 The launcher limits `LD_LIBRARY_PATH` to three runtime directories, plus the
 GNOME platform's `pulseaudio` directory, because the upstream native launcher
 rejects the extension's longer default path. Upstream adds its own bundled

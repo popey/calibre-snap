@@ -3,6 +3,73 @@
 This records the state established during development, rather than a live Store
 or GitHub status check. Recheck remote state before a future release.
 
+## Update — 2026-12-06: Read aloud fix released
+
+- The user merged PR #10 as `2ebf042dc76d01b8b251c0a4d010e7ade72fb162`,
+  smoke-tested the resulting edge build, and promoted it to stable. Issue #9
+  closed automatically on merge.
+- Store and local checks confirm Calibre 9.20.0 revision **12** in both
+  latest/stable and latest/edge, with revision 12 installed on this laptop.
+  The laptop still tracks latest/edge; the earlier local x1 installation has
+  been replaced.
+- The regression test passed against installed revision 12: Qt/TTS manager
+  imports, inherited-environment child launcher, and default neural backend
+  initialization. Log: `artifacts/read-aloud-pr10/revision-12-regression.log`.
+- Follow-up branch `test/read-aloud-regression` adds the regression scripts
+  and CI integration described below; they were not part of PR #10. The final
+  test rejects the pre-fix launcher with the expected missing-libpulsecommon
+  error and passes with the installed revision 12 launcher. All 13 packaging
+  tests pass. Logs: `artifacts/read-aloud-pr10/followup-*.log`.
+
+## Update — 2026-12-06: Read aloud validation (#9 / PR #10)
+
+- Tested PR #10 at `897fe7938fc60b64b02a487b9c7eabf15f05db8b` on local
+  branch `test/pr-10-read-aloud`. The initial installed snap was 9.20.0
+  revision 11, tracking latest/edge. Its full viewer command chain reproduced
+  `ImportError: libpulsecommon-16.1.so: cannot open shared object file`.
+- Substituting only the PR's exact launcher under the same viewer confinement
+  fixed both `PyQt6.QtTextToSpeech` and `calibre.gui2.tts.manager` imports.
+  Built the PR with `snapcraft --use-lxd` and installed it without sudo as local
+  revision x1. Artifact: `calibre_9.20.0_amd64.snap`, SHA-256
+  `6a5abc6c5d20746147c0e119745fb73aa4aa9a0192eadc177419aba3f012237e`.
+- Added `scripts/tts-smoke-test.sh` and `scripts/tts-probe.py`, wired into the
+  common build action. The test fails on revision 11 and passes on the rebuilt
+  snap through its installed command chain. It checks direct extension imports,
+  Calibre's TTS manager, an inherited-environment child launcher and the default
+  backend. Parent/child library paths were 250/283 characters and both launched.
+  Runtime checks explicitly raise errors: Calibre's optimized Python removes
+  ordinary `assert` statements.
+- Optional `--speak` downloaded the default `kokoro:af_heart` voice into the
+  private test cache, completed two generated sentences, and emitted begin/end
+  and both text-tracking events. An independent host recording from a temporary
+  null sink confirmed non-silent output: 76,905 samples above amplitude 100,
+  peak 32,590 (16-bit, 22,050 Hz, mono). Qt needed the sink selected explicitly
+  through `CALIBRE_TTS_TEST_AUDIO_DEVICE`; `PULSE_SINK` alone did not route it.
+  No microphone recording or default audio-device change was made.
+- In an isolated Xephyr desktop, the actual installed viewer opened a generated
+  EPUB and Ctrl+S activated Read aloud. Its temporary sink recording contained
+  62,065 samples above amplitude 100; `viewer-read-aloud.png` shows the active
+  speech controls. On Ctrl+Q, an atexit callback logged
+  `RuntimeError: wrapped C/C++ object of type QAudioSink has been deleted` in
+  `Piper.shutdown`. Playback succeeded, but the local UI harness's blanket
+  no-traceback check failed on this shutdown exception. This is a separate
+  observed cleanup problem, not covered by the missing-library fix; its origin
+  has not been established. Both temporary audio sinks and the test display
+  were removed after testing.
+- All 13 packaging tests passed outside the coding sandbox (the socket test
+  needs abstract Unix sockets). HTML→EPUB, EPUB→old/both MOBI, EPUB→PDF and
+  database import/list also passed with generated books and a disposable library.
+- Optional Qt `speechd` and `flite` plugins still report missing dependencies.
+  This PR does not fix those engines; the tested default neural backend works.
+  ONNX thread-affinity and Chromium/GPU warnings were nonfatal.
+- Evidence and local capture harnesses are in `artifacts/read-aloud-pr10/`
+  (ignored), including build/import/playback/conversion logs, `speech.wav`,
+  `viewer-speech.wav` and viewer screenshots.
+  Tests use separate configuration, caches and generated text/books; personal
+  libraries were not opened. At the end of this validation the laptop had test
+  revision x1 installed. The agent made no merge, push, Store upload or issue/PR
+  reply during validation; see the subsequent release update above.
+
 ## Update — 2026-11-15: mount-path filtering prototype (#5)
 
 - The reporter tested the first fix and reached a second error: Calibre chooses

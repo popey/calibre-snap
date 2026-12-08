@@ -43,6 +43,21 @@ or GitHub status check. Recheck remote state before a future release.
   does not establish automatic mounting/ejecting through UDisks. Mount the
   reader with the host file manager first. Keep #5 open pending testing.
 
+## 6 December — CI setup timing diagnostics
+
+The build action records individual LXD/Snapcraft setup, build, snap installation,
+conversion and desktop-test durations in artifacts/ci-diagnostics/phases.jsonl.
+Long phases report progress every minute and retain bounded read-only snapd
+change/task snapshots. The action uploads these plus recent host snapd and
+Snapcraft logs on success or failure. Each phase preserves the wrapped command's
+exit status; it never retries a build or installation. The job timeout and all
+installed tests remain unchanged.
+
+The four main builds after the 5 November near-timeout completed in roughly
+7–9 minutes. The intermittent root cause is still unproven; these diagnostics
+support Snapstead issue #90 rather than claiming a performance fix. Nested
+builder snapd details may still require investigation using the Snapcraft log.
+
 ## Update — 2026-10-11: automated desktop coverage
 
 The common build action now runs an isolated Xvfb/Openbox desktop test as well as

@@ -32,6 +32,10 @@ runs:
         python3 scripts/ci-phase.py snap-install sudo snap install --dangerous ./calibre_*.snap
         mkdir -p artifacts/app-tests
         python3 scripts/ci-phase.py conversions ./scripts/smoke-test.sh 2>&1 | tee artifacts/app-tests/conversions.log
+    - name: Test Read aloud dependencies and helper launcher
+      shell: bash
+      run: |
+        python3 scripts/ci-phase.py tts sh scripts/tts-smoke-test.sh 2>&1 | tee artifacts/app-tests/tts.log
     - name: Test reader mount lookup
       shell: bash
       run: |
